@@ -10,18 +10,23 @@ To skip to a description of the design, go straight to the proposal below.
 
 ## Background
 
-The current syntax for tables in Hoedown is insufficient. It does not handle
-cells with a lot of content very well, because it doesn't provide a facility for
-wrapping the contents of cells. This is a readability problem, since reading
-tables in source form can be quite painful (neither soft wrapping nor hard
-wrapping make very wide tables particularly readable), as well as a writeability
-problem, since many editors struggle with displaying very wide text.
+The current syntax for tables in Hoedown is good, but insufficient. In
+particular, it does not handle cells with a lot of content very well, because it
+doesn't provide a facility for wrapping the contents of cells. This is a
+readability problem, since reading tables in source form can be quite painful
+(neither soft wrapping nor hard wrapping make very wide tables particularly
+readable), as well as a writeability problem, since many editors struggle with
+displaying very wide text.
 
 There is **no existing winning standard** for multiline tables that Hoedown can
 adopt, although there are a few variants in various parsers. The Markdown world
 is still stuck at the stage of acknowledging that the pipe table (the syntax
 used by Hoedown) is the clearly winning single line standard, and CommonMark has
 not even started the process of standardizing simple tables.
+
+This is a good opportunity to introduce a simple multiline table implementation,
+and have it be used in the real world, so it can help inform that eventual
+discussion.
 
 ## Criteria
 
@@ -113,31 +118,177 @@ continued rows.
 
 The header row can be continued in the same way as other rows.
 
+#### No leading pipe is required for regular rows, why require a leading colon?
+
+Requiring the leading colon makes it obvious which lines in a table represent
+new table rows, and which are continuations of previous rows. Consider a
+slightly messily formatted table like this, without a leading colon on the
+continued line:
+
+```none
+foo | bar | baz
+--- | --- | ---
+Lorem ipsum dolor sit amet | consectetur adipiscing elit | sed do
+tempor incididunt ut labore | et dolore magna aliqua. Ut enim ad | minim veniam
+quis nostrud exercitation : ullamco laboris nisi ut : aliquip ex ea
+Lorem ipsum dolor sit amet | consectetur adipiscing elit | sed do
+```
+
+From scanning the table, it is quite difficult to tell that the third body text
+row is actually a continuation of the second body text row. Compare that to a
+version with a leading colon, where it is quite obvious:
+
+```none
+foo | bar | baz
+--- | --- | ---
+Lorem ipsum dolor sit amet | consectetur adipiscing elit | sed do
+tempor incididunt ut labore | et dolore magna aliqua. Ut enim ad | minim veniam
+: quis nostrud exercitation : ullamco laboris nisi ut : aliquip ex ea
+Lorem ipsum dolor sit amet | consectetur adipiscing elit | sed do
+```
+
+**That said**, there is no *technical* reason that a leading colon is required.
+A prescan of the row can determine whether it is a continued row or not, based
+on the number of colons.
+
+We decided in the first version of this syntax to require the leading colon. It
+would be easy in subsequent revisions to make it optional. By contrast, if we
+made it optional now, we would not be able to later make it required, since it
+would break existing users.
+
+#### Why colon as the continuation marker?
+
+*   The colon looks like a vertical ellipsis, which is an intuitive way to grasp
+    that it is continuing something from above.
+
+*   The colon is the character used in some common tools (like `less`) to
+    indicate that more text is to follow.
+
+*   The colon is not claimed by other major Markdown syntax, so it's
+    unambiguous. Many other characteers that might make sense in this role (like
+    `+`, `>`, `!`, as examples considered) already have functions (list marker,
+    block quote, and image, respectively).
+
+#### Why colon as the continuation row separator?
+
+Conceivably, we could require a leading colon, and then use pipes as the cell
+separators. Why not?
+
+*   It is nice for the entire continued row to be consistent. It means that the
+    reader can look at any cell boundary and see the role of the row, without
+    having to scan to the beginning of the row.
+
+*   In a table with leading pipes, the inconsistency between the left column and
+    the cell boundary columns if we used pipes would be jarring:
+
+    ```none
+    | foo               | wrapped             | baz
+    :                   | header              | tab
+    | ----------------- | ------------------- | ---------
+    | this is a wrapped | this is not wrapped | this is
+    : cell              |                     | wrapped
+    :                   |                     | even more
+    | ----------------- | ------------------- | ---------
+    | this is a new row | omits separator     | last cell
+    | this is another   | row                 | words
+    ```
+
+    In the above table, looking at the last column of the header, it's unclear
+    whether "baz" and "tab" are in the same row, or different rows.
+
+*   Literal colons can still be included on continued lines, by escaping them
+    with a `\ `.
+
 ### Optional row separators
 
 In some cases, source readability of a table may suffer if rows are adjacent,
 and would be improved with row separators. This proposal allows any row to be
-followed by a row separator, but this separator is not required. Since continued
-rows are distinguished by a leading ":", it is not necessary for rows to be
-separated to be parsed correctly. The row separator has no effect on the
-rendered HTML - it is for readability purposes only.
+followed by an optional row separator. Since continued rows are distinguished by
+a leading ":", it is not necessary for rows to be separated to be parsed
+correctly. The row separator has no effect on the rendered HTML - it is for
+readability purposes only.
 
 A row separator is the same as the separator between the table header and body
 (it is made up of runs of at least 3 dashes split by "|" or "+" characters, and
-may have a leading or trailing "|"), except it does not allow for alignment.
+may have a leading and/or trailing "|"), except it does not allow for alignment.
 
-Row separators are optional in order to allow for authorial discretion along the
-readability-writeability spectrum. My feeling is that it is easier to write
-tables that omits row separators, but easier to read tables with row separators.
+#### Why optional?
+
+*   Allows a smooth transition from regular, single line tables to multiline
+    tables. Any regular table is also a multiline table that just happens to not
+    have any continued rows.
+
+*   Allows for authorial discretion along the readability-writeability spectrum.
+    Our feeling is that it is easier to write multiline tables that omits row
+    separators, but easier to read tables with row separators. Requiring
+    separators removes this flexibility.
+
+*   Different uses of tables may need or not need row separators to be readable.
+
+    For example, this is a fine table, since we can easily distinguish rows by
+    the first column, which is short:
+
+    ```none
+    | Thing | Description                                                         |
+    | ----- | ------------------------------------------------------------------- |
+    | foo 1 | Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do     |
+    :       : eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim :
+    :       : ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut  :
+    :       : aliquip ex ea commodo consequat.                                    :
+    | foo 2 | Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do     |
+    :       : eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim :
+    :       : ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut  :
+    :       : aliquip ex ea commodo consequat.                                    :
+    | foo 3 | Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do     |
+    :       : eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim :
+    :       : ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut  :
+    :       : aliquip ex ea commodo consequat.                                    :
+    ```
+
+    But for a table like this, where this natural separation isn't present,
+    separators help to distinguish rows:
+
+    ```none
+    | Text                                 | Translation                          |
+    | ------------------------------------ | ------------------------------------ |
+    | Lorem ipsum dolor sit amet,          | Lorem ipsum dolor sit amet,          |
+    : consectetur adipiscing elit, sed do  : consectetur adipiscing elit, sed do  :
+    : eiusmod tempor incididunt ut labore  : eiusmod tempor incididunt ut labore  :
+    : et dolore magna aliqua. Ut enim ad   : et dolore magna aliqua. Ut enim ad   :
+    : minim veniam, quis nostrud           : minim veniam, quis nostrud           :
+    : exercitation ullamco laboris nisi ut : exercitation ullamco laboris nisi ut :
+    : aliquip ex ea commodo consequat.     : aliquip ex ea commodo consequat.     :
+    | ------------------------------------ | ------------------------------------ |
+    | Lorem ipsum dolor sit amet,          | Lorem ipsum dolor sit amet,          |
+    : consectetur adipiscing elit, sed do  : consectetur adipiscing elit, sed do  :
+    : eiusmod tempor incididunt ut labore  : eiusmod tempor incididunt ut labore  :
+    : et dolore magna aliqua. Ut enim ad   : et dolore magna aliqua. Ut enim ad   :
+    : minim veniam, quis nostrud           : minim veniam, quis nostrud           :
+    : exercitation ullamco laboris nisi ut : exercitation ullamco laboris nisi ut :
+    : aliquip ex ea commodo consequat.     : aliquip ex ea commodo consequat.     :
+    | ------------------------------------ | ------------------------------------ |
+    | Lorem ipsum dolor sit amet,          | Lorem ipsum dolor sit amet,          |
+    : consectetur adipiscing elit, sed do  : consectetur adipiscing elit, sed do  :
+    : eiusmod tempor incididunt ut labore  : eiusmod tempor incididunt ut labore  :
+    : et dolore magna aliqua. Ut enim ad   : et dolore magna aliqua. Ut enim ad   :
+    : minim veniam, quis nostrud           : minim veniam, quis nostrud           :
+    : exercitation ullamco laboris nisi ut : exercitation ullamco laboris nisi ut :
+    : aliquip ex ea commodo consequat.     : aliquip ex ea commodo consequat.     :
+    ```
 
 ### Inline elements only to start, but easily extended to block elements
 
 Initially, we only support inline elements, and multiline tables are only
-syntactic sugar for regular tables. However, if desired, with a reasonable
-implementation it would be trivial to allow block elements in a multiline cell,
-by changing the `parse_inline` call to a `parse_block` call in certain
-conditions. This could be done in a mostly backwards compatible way with
-existing uses of multiline cells.
+syntactic sugar for regular tables. However, if desired, it would be trivial in
+a later revision of the syntax to allow block elements in a multiline cell, by
+changing the `parse_inline` call to a `parse_block` call in certain conditions.
+This could be done in a backwards compatible way with existing uses of multiline
+cells.
+
+We decided not to support block elements right now, because we feel that it
+would encourage excessively complex Markdown constructs that would be difficult
+to read and modify, and because there is no way to undo block level element
+parsing once it's released.
 
 ### Examples
 
@@ -446,12 +597,12 @@ foo | bar
 
 *   You have to write a bunch of extra characters for row delimiters.
 
-*   This is not exactly a syntax that is used externally, that I have seen.
+*   This is not exactly a syntax that is used externally, that we have seen.
 
     It is fairly similar in flavor to pandoc's [grid tables]
     (http://pandoc.org/README.html#extension-grid_tables) though.
 
-    I also don't think that anyone externally would be surprised by what this
+    We also don't think that anyone externally would be surprised by what this
     syntax does.
 
 *   Doesn't degrade very nicely if not supported. However, you don't get
@@ -477,7 +628,7 @@ Example:
 
 This syntax is nice because it isn't too verbose, and allows multiline headers.
 However, it suffers a lot in writeability because of its heavy reliance on
-semantic whitespace. This doesn't feel very Markdown-y to me.
+semantic whitespace. This doesn't feel very Markdown-y to us.
 
 Here's an illustration of the problem. Suppose you wanted to add some more words
 to the upper left cell ("more words" in the example below). With the proposal I
