@@ -169,7 +169,7 @@ would break existing users.
     `+`, `>`, `!`, as examples considered) already have functions (list marker,
     block quote, and image, respectively).
 
-#### Why colon as the continuation row separator?
+#### Why colon as the continuation row cell separator?
 
 Conceivably, we could require a leading colon, and then use pipes as the cell
 separators. Why not?
@@ -196,7 +196,7 @@ separators. Why not?
     In the above table, looking at the last column of the header, it's unclear
     whether "baz" and "tab" are in the same row, or different rows.
 
-*   Significantly reduces the possibility of breaking existing tables, since
+*   Significantly reduces the likelihood of breaking existing tables, since
     continued rows are distinguished from regular rows by more than just the
     leading character.
 
