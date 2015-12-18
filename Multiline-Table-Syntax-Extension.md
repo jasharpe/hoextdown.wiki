@@ -1,12 +1,21 @@
 # Multiline Table Syntax Extension
 
-This pull request contains a change to extend Hoedown to support multiline
-tables, as an optional extension (guarded by a `--multiline-tables` flag). This
-description contains justification for the syntax chosen, as well as several
-alternatives that were considered before coming to this choice, ideas from some
-of which contributed to the final design.
+This document contains a proposal to extend Hoedown to support splitting table
+rows across multiple text rows, as an optional extension (guarded by a
+`--multiline-tables` flag). Throughout this document, we refer to tables that
+use this feature as "multiline tables". We discuss justification for the syntax
+chosen, as well as [several alternatives](#alternatives-considered) that were
+considered before coming to this proposal, some ideas from some of which
+contributed to the final design.
 
-To skip to a description of the design, go straight to the proposal below.
+Summary:
+
+*   Add the ability to continue table rows onto a following line, using
+    continuation markers.
+*   Add the ability to separate table rows with optional row separators.
+
+A [more detailed description of the design]
+(#proposal-row-continuation-markers-and-optional-row-separators) follows below.
 
 ## Background
 
@@ -82,9 +91,9 @@ implementing multiline tables:
 
 *   Is it feasible to implement in Hoextdown?
 
-## Proposal: Row continuation markers and optional row separators
+## Proposal: row continuation markers and optional row separators
 
-Example (see more detailed examples below):
+Example (see [more detailed examples](#examples) below):
 
 ```none
 | foo               | wrapped             | baz
@@ -469,6 +478,9 @@ parsing once it's released.
     "Modified MultiMarkdown" below.
 
 ## Alternatives considered
+
+These are some of the main multiline table syntaxes that we considered but
+ultimately did not want to adopt.
 
 ### A second, similar, but "heavier" syntax for complex tables
 
