@@ -165,7 +165,7 @@ would break existing users.
     indicate that more text is to follow.
 
 *   The colon is not claimed by other major Markdown syntax, so it's
-    unambiguous. Many other characteers that might make sense in this role (like
+    unambiguous. Many other characters that might make sense in this role (like
     `+`, `>`, `!`, as examples considered) already have functions (list marker,
     block quote, and image, respectively).
 
@@ -196,6 +196,12 @@ separators. Why not?
     In the above table, looking at the last column of the header, it's unclear
     whether "baz" and "tab" are in the same row, or different rows.
 
+*   Significantly reduces the possibility of breaking existing tables, since
+    continued rows are distinguished from regular rows by more than just the
+    leading character.
+
+*   This leaves open the possibility of making the leading colon optional.
+
 *   Literal colons can still be included on continued lines, by escaping them
     with a `\ `.
 
@@ -223,7 +229,7 @@ may have a leading and/or trailing "|"), except it does not allow for alignment.
     separators, but easier to read tables with row separators. Requiring
     separators removes this flexibility.
 
-*   Different uses of tables may need or not need row separators to be readable.
+*   Different uses of tables may or not need row separators to be readable.
 
     For example, this is a fine table, since we can easily distinguish rows by
     the first column, which is short:
@@ -457,7 +463,9 @@ parsing once it's released.
 
 *   Readability may suffer if not using row separators.
 
-*   Not used externally. However, similar to existing external proposals, like
+*   Have to escape literal colons on continued rows.
+
+*   Not an existing syntax. However, similar to existing proposals, like
     "Modified MultiMarkdown" below.
 
 ## Alternatives considered
@@ -597,13 +605,12 @@ foo | bar
 
 *   You have to write a bunch of extra characters for row delimiters.
 
-*   This is not exactly a syntax that is used externally, that we have seen.
+*   This is not exactly a syntax that is used elsewhere, that we have seen.
 
     It is fairly similar in flavor to pandoc's [grid tables]
     (http://pandoc.org/README.html#extension-grid_tables) though.
 
-    We also don't think that anyone externally would be surprised by what this
-    syntax does.
+    We also don't think that anyone would be surprised by what this syntax does.
 
 *   Doesn't degrade very nicely if not supported. However, you don't get
     graceful degradation from any proposal I've seen.
