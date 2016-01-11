@@ -236,7 +236,7 @@ A row separator is the same as the separator between the table header and body
 (it is made up of runs of at least 3 dashes split by "|" or "+" characters, and
 may have a leading and/or trailing "|"), except it does not allow for alignment.
 
-#### Why **optional** row separators?
+#### Why *optional* row separators?
 
 *   Allows a smooth transition from regular, single line tables to multiline
     tables. Any regular table is also a multiline table that just happens to not
