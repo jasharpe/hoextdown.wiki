@@ -15,7 +15,8 @@ Summary:
 *   Add the ability to separate table rows with optional row separators.
 
 A [more detailed description of the design]
-(#proposal-row-continuation-markers-and-optional-row-separators) follows below.
+(#proposal-row-continuation-markers-and-optional-row-separators) follows the
+background sections below.
 
 ## Background
 
@@ -33,8 +34,8 @@ is still stuck at the stage of acknowledging that the pipe table (the syntax
 used by Hoedown) is the clearly winning single line standard, and CommonMark has
 not even started the process of standardizing simple tables.
 
-This is a good opportunity to introduce a simple multiline table implementation,
-and have it be used in the real world, so it can help inform that eventual
+This is a good opportunity to introduce a multiline table implementation, and
+have it be used in the real world, so it can help inform that eventual
 discussion.
 
 ## Criteria
@@ -78,10 +79,10 @@ implementing multiline tables:
     relative column widths.
 
 *   Is there a reasonable way to extend the syntax in the future to do colspans,
-    captions, or other extensions? A syntax that is too bare may lack natural
-    points for these future extensions. For example, a commonly suggested way to
-    do colspans is to terminate table cells with multiple pipes, so using pipes
-    is a bonus.
+    rowspans, captions, or other extensions? A syntax that is too bare may lack
+    natural points for these future extensions. For example, a commonly
+    suggested way to do colspans is to terminate table cells with multiple
+    pipes, so using pipes is a bonus.
 
 *   Is the syntax used elsewhere? The current Hoedown table syntax is widely
     used. Ideally a new multiline syntax wouldn't shock anyone either. This is a
@@ -89,7 +90,7 @@ implementing multiline tables:
 
 *   Does it reasonably gracefully degrade (e.g. on Github) when not supported?
 
-*   Is it feasible to implement in Hoextdown?
+*   Is it feasible to implement in Hoextdown as an extension?
 
 ## Proposal: row continuation markers and optional row separators
 
@@ -106,6 +107,14 @@ Example (see [more detailed examples](#examples) below):
 | this is a new row | omits separator     | last cell
 | this is another   | row                 | words
 ```
+
+renders to:
+
+foo                    | wrapped header      | baz tab
+---------------------- | ------------------- | -------------------------
+this is a wrapped cell | this is not wrapped | this is wrapped even more
+this is a new row      | omits separator     | last cell
+this is another        | row                 | words
 
 This idea borrows from the "Modified MultiMarkdown" idea below, while making the
 syntax a simpler extension of existing tables by making row separators optional.
@@ -178,7 +187,7 @@ would break existing users.
     `+`, `>`, `!`, as examples considered) already have functions (list marker,
     block quote, and image, respectively).
 
-#### Why colon as the continuation row cell separator?
+#### Why colon as the continued row cell separator?
 
 Conceivably, we could require a leading colon, and then use pipes as the cell
 separators. Why not?
@@ -227,7 +236,7 @@ A row separator is the same as the separator between the table header and body
 (it is made up of runs of at least 3 dashes split by "|" or "+" characters, and
 may have a leading and/or trailing "|"), except it does not allow for alignment.
 
-#### Why optional?
+#### Why **optional** row separators?
 
 *   Allows a smooth transition from regular, single line tables to multiline
     tables. Any regular table is also a multiline table that just happens to not
@@ -442,7 +451,7 @@ parsing once it's released.
 
 *   One table syntax to rule them all. Only one syntax for users to understand.
 
-*   Adding multiline cells to a table doesn't require that existing rows become
+*   Adding multiline cells to a table doesn't require that other rows become
     more verbose, due to row separators being optional.
 
 *   The syntax, with only two small additions, provides a range of choices for
