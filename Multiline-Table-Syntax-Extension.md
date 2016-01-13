@@ -196,8 +196,8 @@ separators. Why not?
     reader can look at any cell boundary and see the role of the row, without
     having to scan to the beginning of the row.
 
-*   In a table with leading pipes, the inconsistency between the left column and
-    the cell boundary columns if we used pipes would be jarring:
+*   In a table with leading pipes, looking at the last column of the header,
+    it's unclear whether "baz" and "tab" are in the same row, or different rows:
 
     ```none
     | foo               | wrapped             | baz
@@ -210,9 +210,6 @@ separators. Why not?
     | this is a new row | omits separator     | last cell
     | this is another   | row                 | words
     ```
-
-    In the above table, looking at the last column of the header, it's unclear
-    whether "baz" and "tab" are in the same row, or different rows.
 
 *   Significantly reduces the likelihood of breaking existing tables, since
     continued rows are distinguished from regular rows by more than just the
