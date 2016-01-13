@@ -196,7 +196,7 @@ separators. Why not?
     reader can look at any cell boundary and see the role of the row, without
     having to scan to the beginning of the row.
 
-*   In a table with leading pipes, looking at the last column of the header,
+*   In a table with pipe separators, looking at the last column of the header,
     it's unclear whether "baz" and "tab" are in the same row, or different rows:
 
     ```none
